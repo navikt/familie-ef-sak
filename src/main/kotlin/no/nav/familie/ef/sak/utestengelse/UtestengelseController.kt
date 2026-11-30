@@ -3,6 +3,7 @@ package no.nav.familie.ef.sak.utestengelse
 import no.nav.familie.ef.sak.AuditLoggerEvent
 import no.nav.familie.ef.sak.fagsak.FagsakService
 import no.nav.familie.ef.sak.infrastruktur.exception.feilHvisIkke
+import no.nav.familie.ef.sak.infrastruktur.sikkerhet.HarRolleSaksbehandler
 import no.nav.familie.ef.sak.infrastruktur.sikkerhet.TilgangService
 import no.nav.familie.kontrakter.felles.Ressurs
 import org.springframework.validation.annotation.Validated
@@ -40,6 +41,7 @@ class UtestengelseController(
         return Ressurs.success(utestengelseService.hentUtestengelser(fagsakPersonId).map { it.tilDto() })
     }
 
+    @HarRolleSaksbehandler
     @PostMapping("/{fagsakPersonId}")
     fun opprettUtestengelser(
         @PathVariable fagsakPersonId: UUID,
@@ -52,6 +54,7 @@ class UtestengelseController(
         return Ressurs.success(utestengelseService.opprettUtestengelse(opprettUtestengelseDto))
     }
 
+    @HarRolleSaksbehandler
     @DeleteMapping("/{fagsakPersonId}/{id}")
     fun slettUtestengelse(
         @PathVariable fagsakPersonId: UUID,
