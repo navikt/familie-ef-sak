@@ -89,22 +89,16 @@ class VedtaksbrevService(
         saksbehandlersignatur: String,
         saksbehandlerEnhet: String,
         saksbehandlerHtml: String,
-    ): Vedtaksbrev {
-        val vedtaksbrev =
-            Vedtaksbrev(
-                behandlingId = behandlingId,
-                saksbehandlerHtml = saksbehandlerHtml,
-                brevmal = brevmal,
-                saksbehandlersignatur = saksbehandlersignatur,
-                enhet = saksbehandlerEnhet,
-                saksbehandlerident = SikkerhetContext.hentSaksbehandler(),
-                opprettetTid = SporbarUtils.now(),
-            )
-
-        return when (brevRepository.existsById(behandlingId)) {
-            true -> brevRepository.update(vedtaksbrev)
-            false -> brevRepository.insert(vedtaksbrev)
-        }
+    ) {
+        brevRepository.upsertSaksbehandlerbrev(
+            behandlingId = behandlingId,
+            saksbehandlerHtml = saksbehandlerHtml,
+            brevmal = brevmal,
+            saksbehandlersignatur = saksbehandlersignatur,
+            enhet = saksbehandlerEnhet,
+            saksbehandlerident = SikkerhetContext.hentSaksbehandler(),
+            opprettetTid = SporbarUtils.now(),
+        )
     }
 
     fun forhåndsvisBeslutterBrev(saksbehandling: Saksbehandling): ByteArray {
