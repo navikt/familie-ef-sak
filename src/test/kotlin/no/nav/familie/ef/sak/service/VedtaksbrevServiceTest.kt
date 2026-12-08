@@ -41,6 +41,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.http.HttpStatus.BAD_REQUEST
+import java.time.LocalDateTime
 
 internal class VedtaksbrevServiceTest {
     private val fagsak = fagsak(setOf(PersonIdent("12345678910")))
@@ -295,14 +296,13 @@ internal class VedtaksbrevServiceTest {
 
     @Test
     fun `Skal lage pdf gitt html fra familie-brev`() {
-        val vedtaksbrevSlot = slot<Vedtaksbrev>()
+        val htmlSlot = slot<String>()
 
         val html = "html"
 
         every { fagsakService.hentFagsak(any()) } returns fagsak
         every { brevClient.genererHtml(any(), any(), any(), any(), any()) } returns html
-        every { vedtaksbrevRepository.existsById(any()) } returns false
-        every { vedtaksbrevRepository.insert(capture(vedtaksbrevSlot)) } returns vedtaksbrev
+        every { vedtaksbrevRepository.upsertSaksbehandlerbrev(any(), capture(htmlSlot), any(), any(), any(), any(), any()) } returns Unit
         every { familieDokumentClient.genererPdfFraHtml(any()) } returns "123".toByteArray()
         every { tilordnetRessursService.tilordnetRessursErInnloggetSaksbehandler(any()) } returns true
         every { oppgaveClient.hentSaksbehandlerInfo(any()) } returns saksbehandler()
@@ -313,15 +313,14 @@ internal class VedtaksbrevServiceTest {
             "brevmal",
         )
 
-        assertThat(vedtaksbrevSlot.captured.saksbehandlerHtml).isEqualTo(html)
+        assertThat(htmlSlot.captured).isEqualTo(html)
     }
 
     @Test
     internal fun `skal oppdatere vedtaksbrev med nytt tidspunkt`() {
-        val vedtaksbrevSlot = slot<Vedtaksbrev>()
+        val opprettetTidSlot = slot<LocalDateTime>()
         every { fagsakService.hentFagsak(any()) } returns fagsak
-        every { vedtaksbrevRepository.existsById(any()) } returns true
-        every { vedtaksbrevRepository.update(capture(vedtaksbrevSlot)) } answers { firstArg() }
+        every { vedtaksbrevRepository.upsertSaksbehandlerbrev(any(), any(), any(), any(), any(), any(), capture(opprettetTidSlot)) } returns Unit
         every { brevClient.genererHtml(any(), any(), any(), any(), any()) } returns "html"
         every { familieDokumentClient.genererPdfFraHtml(any()) } returns "123".toByteArray()
         every { tilordnetRessursService.tilordnetRessursErInnloggetSaksbehandler(any()) } returns true
@@ -333,6 +332,6 @@ internal class VedtaksbrevServiceTest {
             jsonMapper.createObjectNode(),
             "brevmal",
         )
-        assertThat(vedtaksbrevSlot.captured.opprettetTid).isAfterOrEqualTo(now)
+        assertThat(opprettetTidSlot.captured).isAfterOrEqualTo(now)
     }
 }
