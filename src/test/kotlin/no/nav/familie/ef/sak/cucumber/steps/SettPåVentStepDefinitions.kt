@@ -141,7 +141,7 @@ class SettPåVentStepDefinitions {
 
         every { SikkerhetContext.hentSaksbehandler() } returns "bob"
         every { behandlingService.hentBehandling(behandling.id) } returns behandling
-        every { oppgaveService.hentSaksbehandler(any()) } returns Saksbehandler(UUID.randomUUID(), "12345678912", "bob", "fjell", "4489", "NAV ARBEID OG YTELSER SKIEN")
+        every { oppgaveService.hentSaksbehandler(any()) } returns Saksbehandler("12345678912", "bob", "fjell", "4489", "NAV ARBEID OG YTELSER SKIEN")
         every { behandlingService.hentSaksbehandling(behandling.id) } returns saksbehandling
         every { behandlingService.oppdaterStatusPåBehandling(any(), any()) } returns behandling
         every { oppgaveService.hentOppgave(any()) } returns eksisterendeOppgave

@@ -184,7 +184,7 @@ internal class TilordnetRessursServiceTest {
     inner class UtledAnsvarligSaksbehandler {
         @Test
         internal fun `skal utlede at saksbehandlers rolle er INNLOGGET SAKSBEHANDLER`() {
-            val saksbehandler = saksbehandler(UUID.randomUUID(), "Skywalker", "Anakin", "NAV1234")
+            val saksbehandler = saksbehandler("Skywalker", "Anakin", "NAV1234")
             val oppgave = Oppgave(tilordnetRessurs = "NAV1234", tema = Tema.ENF)
 
             every { oppgaveClient.hentSaksbehandlerInfo("NAV1234") } returns saksbehandler
@@ -199,7 +199,7 @@ internal class TilordnetRessursServiceTest {
 
         @Test
         internal fun `skal utlede at saksbehandlers rolle er ANNEN SAKSBEHANDLER`() {
-            val saksbehandler = saksbehandler(UUID.randomUUID(), "Vader", "Darth", "NAV2345")
+            val saksbehandler = saksbehandler("Vader", "Darth", "NAV2345")
             val oppgave = Oppgave(tilordnetRessurs = "NAV2345", tema = Tema.ENF)
 
             every { oppgaveClient.hentSaksbehandlerInfo("NAV2345") } returns saksbehandler
@@ -248,7 +248,7 @@ internal class TilordnetRessursServiceTest {
             mode = EnumSource.Mode.INCLUDE,
         )
         internal fun `skal utlede at saksbehandlers rolle er OPPGAVE FINNES IKKE_SANNSYNLIGVIS_INNLOGGET_SAKSBEHANDLER`(behandlingSteg: StegType) {
-            val saksbehandler = saksbehandler(UUID.randomUUID(), "Skywalker", "Anakin", "NAV1234")
+            val saksbehandler = saksbehandler("Skywalker", "Anakin", "NAV1234")
 
             every { oppgaveClient.hentSaksbehandlerInfo("NAV1234") } returns saksbehandler
             every { behandlingRepository.findByIdOrThrow(any()) } returns behandling(steg = behandlingSteg)
@@ -263,7 +263,7 @@ internal class TilordnetRessursServiceTest {
 
         @Test
         internal fun `skal utlede at saksbehandlers rolle er UTVIKLER MED VEILEDERROLLE`() {
-            val saksbehandler = saksbehandler(UUID.randomUUID(), "Vader", "Darth", "NAV1234")
+            val saksbehandler = saksbehandler("Vader", "Darth", "NAV1234")
             val oppgave = Oppgave(tilordnetRessurs = "NAV1234")
 
             every { oppgaveClient.hentSaksbehandlerInfo("NAV1234") } returns saksbehandler
@@ -278,7 +278,7 @@ internal class TilordnetRessursServiceTest {
 
         @Test
         internal fun `skal utlede at saksbehandlers rolle er OPPGAVE_TILHØRER_IKKE_ENF`() {
-            val saksbehandler = saksbehandler(UUID.randomUUID(), "Vader", "Darth", "NAV2345")
+            val saksbehandler = saksbehandler("Vader", "Darth", "NAV2345")
             val oppgave = Oppgave(tilordnetRessurs = "NAV2345", tema = Tema.BAR)
 
             every { oppgaveClient.hentSaksbehandlerInfo("NAV2345") } returns saksbehandler
@@ -333,12 +333,10 @@ internal class TilordnetRessursServiceTest {
     private fun oppgave(oppgaveId: Long) = Oppgave(id = oppgaveId)
 
     private fun saksbehandler(
-        azureId: UUID,
         etternavn: String,
         fornavn: String,
         navIdent: String,
     ) = Saksbehandler(
-        azureId = azureId,
         enhet = "4405",
         etternavn = etternavn,
         fornavn = fornavn,
@@ -350,6 +348,6 @@ internal class TilordnetRessursServiceTest {
         private val oppgaveTyper = setOf(Oppgavetype.BehandleSak, Oppgavetype.BehandleUnderkjentVedtak)
         private val oppgaveTyperMedGodkjenneVedtak = oppgaveTyper + Oppgavetype.GodkjenneVedtak
 
-        private val saksbehandler = Saksbehandler(UUID.randomUUID(), "Z999999", "Darth", "Vader", "4405", enhetsnavn = "Enheten som saksbehandler tilhører")
+        private val saksbehandler = Saksbehandler("Z999999", "Darth", "Vader", "4405", enhetsnavn = "Enheten som saksbehandler tilhører")
     }
 }
