@@ -95,7 +95,7 @@ internal class BehandlingPåVentServiceTest {
                 ),
             )
         }
-        every { oppgaveService.hentSaksbehandler(any()) } returns Saksbehandler(UUID.randomUUID(), "12345678912", "bob", "fjell", "4489", "NAV ARBEID OG YTELSER SKIEN")
+        every { oppgaveService.hentSaksbehandler(any()) } returns Saksbehandler("12345678912", "bob", "fjell", "4489", "NAV ARBEID OG YTELSER SKIEN")
         every { tilordnetRessursService.tilordnetRessursErInnloggetSaksbehandler(any()) } returns true
         every { oppgaveService.hentOppgaveSomIkkeErFerdigstilt(any(), any()) } returns
             no.nav.familie.ef.sak.oppgave

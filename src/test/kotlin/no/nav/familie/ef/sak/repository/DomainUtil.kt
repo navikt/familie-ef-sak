@@ -844,7 +844,6 @@ fun inntekt(
 
 fun saksbehandler(enhetsnavn: String = "NAV ARBEID OG YTELSER SKIEN") =
     Saksbehandler(
-        azureId = UUID.randomUUID(),
         navIdent = "NAV123",
         fornavn = "Darth",
         etternavn = "Vader",

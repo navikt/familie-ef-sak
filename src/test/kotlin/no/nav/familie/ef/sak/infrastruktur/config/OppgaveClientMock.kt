@@ -185,7 +185,6 @@ class OppgaveClientMock {
             val etternavn = if (saksbehandlerNavn.size > 1) saksbehandlerNavn.elementAt(1) else "Saksbehandlersen"
 
             Saksbehandler(
-                azureId = UUID.randomUUID(),
                 navIdent = navIdent,
                 fornavn = fornavn,
                 etternavn = etternavn,
