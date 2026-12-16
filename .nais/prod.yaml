@@ -89,6 +89,7 @@ spec:
         - application: familie-dokument
         - application: familie-ks-sak
         - application: familie-ef-infotrygd-replika
+        - application: familie-integrasjoner
         - application: historisk-pensjon
           namespace: historisk
         - application: paw-arbeidssoekerregisteret-api-oppslag-v2
@@ -107,7 +108,6 @@ spec:
       external:
         - host: api-gw.oera.no
         - host: familie-oppdrag.prod-fss-pub.nais.io
-        - host: familie-integrasjoner.prod-fss-pub.nais.io
         - host: teamfamilie-unleash-api.nav.cloud.nais.io
         - host: ikomp.prod-fss-pub.nais.io
         - host: ereg-services.prod-fss-pub.nais.io
