@@ -19,7 +19,7 @@ Det er verdt å merke seg at spørringen finner bare alle andeler med likt belø
 Derfor må det dobbeltsjekkes av både utviklere og funksjonelle at de faktisk skal satsendres.
 
 ## Gjennomføringsrutine
-- Foreløpige satser ligger i `ikkeGjeldendeSatserForBarnetilsyn`. Bytt ut plassholderne når satsene er vedtatt. Når de skal tas i bruk, oppdater også `satserForBarnetilsyn` og avslutt den forrige perioden dagen før de nye satsene gjelder.
+- Foreslåtte satser kan legges i `ikkeGjeldendeSatserForBarnetilsyn` til testing. Ikke deploy dem til prod. Bekreft beløpene mot det endelige vedtaket før du oppdaterer `satserForBarnetilsyn`. Avslutt den forrige perioden dagen før de nye satsene gjelder.
 - Ta ut rapport med de som må satsjusteres. Det er brukere som treffer maks-sats på barnetilsyn i perioden med ny sats.
 - Sjekk om vi har behandlinger som er i pipeline (ikke ennå besluttet) - dersom det er noen av disse som burde beregnes på nytt, må man følge opp disse sakene. Se SQL under.
 - Deploy versjon med nye satser til dev for testing sammen med funksjonelle.

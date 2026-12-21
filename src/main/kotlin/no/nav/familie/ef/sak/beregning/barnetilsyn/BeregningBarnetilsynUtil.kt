@@ -70,7 +70,7 @@ object BeregningBarnetilsynUtil {
         listOf(
             MaxbeløpBarnetilsynSats(
                 Datoperiode(LocalDate.of(2027, 1, 1), LocalDate.MAX),
-                maxbeløp = mapOf(1 to 4895, 2 to 6385, 3 to 7237), // TODO: Sett inn vedtatte makssatser for 2027.
+                maxbeløp = mapOf(1 to 5027, 2 to 6557, 3 to 7432), // TODO: Bekreft beløpene mot Stortingets endelige vedtak.
             ),
             MaxbeløpBarnetilsynSats(
                 Datoperiode(YearMonth.of(2026, 1), YearMonth.of(2026, 12)),

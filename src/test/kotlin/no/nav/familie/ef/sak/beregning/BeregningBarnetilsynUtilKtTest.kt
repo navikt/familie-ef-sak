@@ -1,5 +1,6 @@
 package no.nav.familie.ef.sak.beregning
 
+import no.nav.familie.ef.sak.beregning.barnetilsyn.BeregningBarnetilsynUtil.ikkeGjeldendeSatserForBarnetilsyn
 import no.nav.familie.ef.sak.beregning.barnetilsyn.BeregningBarnetilsynUtil.satserForBarnetilsyn
 import no.nav.familie.ef.sak.beregning.barnetilsyn.hentSatsFor
 import org.assertj.core.api.Assertions.assertThat
@@ -12,6 +13,17 @@ internal class BeregningBarnetilsynUtilKtTest {
         val åretsMakssats = satserForBarnetilsyn.hentSatsFor(antallBarn = 1, årMåned = YearMonth.now())
         val fjoråretsMakssats = satserForBarnetilsyn.hentSatsFor(antallBarn = 1, årMåned = YearMonth.now().minusYears(1))
         assertThat(åretsMakssats).isNotEqualTo(fjoråretsMakssats)
+    }
+
+    @Test
+    fun `alternativ satstabell bruker foreslåtte makssatser fra januar 2027`() {
+        val desember2026 = YearMonth.of(2026, 12)
+        val januar2027 = desember2026.plusMonths(1)
+
+        assertThat((1..4).map { ikkeGjeldendeSatserForBarnetilsyn.hentSatsFor(it, desember2026) })
+            .containsExactly(4895, 6385, 7237, 7237)
+        assertThat((1..4).map { ikkeGjeldendeSatserForBarnetilsyn.hentSatsFor(it, januar2027) })
+            .containsExactly(5027, 6557, 7432, 7432)
     }
 
     @Test
