@@ -19,6 +19,10 @@ object BeregningBarnetilsynUtil {
     private val eldreBarnetilsynsatser: List<MaxbeløpBarnetilsynSats> =
         listOf(
             MaxbeløpBarnetilsynSats(
+                Datoperiode(YearMonth.of(2026, 1), YearMonth.of(2026, 12)),
+                maxbeløp = mapOf(1 to 4895, 2 to 6385, 3 to 7237),
+            ),
+            MaxbeløpBarnetilsynSats(
                 Datoperiode(YearMonth.of(2025, 1), YearMonth.of(2025, 12)),
                 maxbeløp = mapOf(1 to 4790, 2 to 6248, 3 to 7081),
             ),
@@ -60,24 +64,13 @@ object BeregningBarnetilsynUtil {
     val satserForBarnetilsyn: List<MaxbeløpBarnetilsynSats> =
         listOf(
             MaxbeløpBarnetilsynSats(
-                Datoperiode(LocalDate.of(2026, 1, 1), LocalDate.MAX),
-                maxbeløp = mapOf(1 to 4895, 2 to 6385, 3 to 7237),
+                Datoperiode(LocalDate.of(2027, 1, 1), LocalDate.MAX),
+                maxbeløp = mapOf(1 to 5027, 2 to 6557, 3 to 7432),
             ),
         ) +
             eldreBarnetilsynsatser
 
-    val ikkeGjeldendeSatserForBarnetilsyn: List<MaxbeløpBarnetilsynSats> =
-        listOf(
-            MaxbeløpBarnetilsynSats(
-                Datoperiode(LocalDate.of(2027, 1, 1), LocalDate.MAX),
-                maxbeløp = mapOf(1 to 5027, 2 to 6557, 3 to 7432), // TODO: Bekreft beløpene mot Stortingets endelige vedtak.
-            ),
-            MaxbeløpBarnetilsynSats(
-                Datoperiode(YearMonth.of(2026, 1), YearMonth.of(2026, 12)),
-                maxbeløp = mapOf(1 to 4895, 2 to 6385, 3 to 7237),
-            ),
-        ) +
-            eldreBarnetilsynsatser
+    val ikkeGjeldendeSatserForBarnetilsyn: List<MaxbeløpBarnetilsynSats> = satserForBarnetilsyn
 
     fun lagBeløpsPeriodeBarnetilsyn(
         utgiftsperiode: UtgiftsMåned,

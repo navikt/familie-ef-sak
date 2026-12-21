@@ -67,6 +67,7 @@ internal class MigreringControllerTest : OppslagSpringRunnerTest() {
         mockkObject(DatoUtil)
         every { DatoUtil.årMånedNå() } returns YearMonth.of(2023, 5)
         every { DatoUtil.dagensDato() } returns LocalDate.of(2023, 5, 7)
+        IverksettClientMock.clearMock(iverksettClient)
         mockSimulering(iverksettClient)
         mockInfotrygdPerioder()
     }

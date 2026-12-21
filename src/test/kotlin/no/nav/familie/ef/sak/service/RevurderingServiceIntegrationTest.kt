@@ -225,16 +225,16 @@ internal class RevurderingServiceIntegrationTest : OppslagSpringRunnerTest() {
                         listOf(
                             PeriodeMedBeløp(
                                 Månedsperiode(
-                                    YearMonth.of(2026, 9),
-                                    YearMonth.of(2026, 10),
+                                    YearMonth.of(2027, 2),
+                                    YearMonth.of(2027, 3),
                                 ),
                                 1000,
                             ),
                         ),
                         null,
                     ),
-                fom = YearMonth.of(2025, 6),
-                tom = YearMonth.of(2026, 12),
+                fom = YearMonth.of(2026, 12),
+                tom = YearMonth.of(2027, 4),
             )
         vedtakHelperService.ferdigstillVedtak(vedtak, behandling, fagsakBarnetilsyn)
 
@@ -246,7 +246,7 @@ internal class RevurderingServiceIntegrationTest : OppslagSpringRunnerTest() {
         assertThat(barnetilsynPerioder?.size).isEqualTo(3) // 3 perioder: Før, under og etter kontantstøtte-periode
         assertThat(barnetilsynPerioder?.first()?.utgifter).isEqualTo(8000)
         assertThat(barnetilsynPerioder?.first()?.barn?.size).isEqualTo(2)
-        assertThat(barnetilsynPerioder?.first()?.periode?.fom).isEqualTo(YearMonth.of(2026, 1))
+        assertThat(barnetilsynPerioder?.first()?.periode?.fom).isEqualTo(YearMonth.of(2027, 1))
     }
 
     /**
