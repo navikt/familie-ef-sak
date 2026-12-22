@@ -42,10 +42,10 @@ import no.nav.familie.prosessering.domene.Task
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.springframework.data.repository.findByIdOrNull
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.util.Optional
 import java.util.TimeZone
 
 internal class BehandlingsstatistikkTaskTest {
@@ -125,14 +125,16 @@ internal class BehandlingsstatistikkTaskTest {
         every { oppgaveService.hentOppgave(oppgaveId) } returns oppgaveMock
         every { søknadService.finnDatoMottattForSøknad(any()) } returns søknadstidspunkt.toLocalDateTime()
         every { grunnlagsdataService.hentGrunnlagsdata(behandling.id) } returns grunnlagsdataMock
-        every { vedtakRepository.findByIdOrNull(behandling.id) } returns
-            Vedtak(
-                behandlingId = behandling.id,
-                resultatType = ResultatType.INNVILGE,
-                periodeBegrunnelse = periodeBegrunnelse,
-                inntektBegrunnelse = inntektBegrunnelse,
-                saksbehandlerIdent = saksbehandlerId,
-                beslutterIdent = beslutterId,
+        every { vedtakRepository.findById(behandling.id) } returns
+            Optional.of(
+                Vedtak(
+                    behandlingId = behandling.id,
+                    resultatType = ResultatType.INNVILGE,
+                    periodeBegrunnelse = periodeBegrunnelse,
+                    inntektBegrunnelse = inntektBegrunnelse,
+                    saksbehandlerIdent = saksbehandlerId,
+                    beslutterIdent = beslutterId,
+                ),
             )
         every { oppgaveMock.tildeltEnhetsnr } returns tildeltEnhet
         every { oppgaveMock.opprettetAvEnhetsnr } returns opprettetEnhet
@@ -222,15 +224,17 @@ internal class BehandlingsstatistikkTaskTest {
         val behandlingsstatistikkSlot = slot<BehandlingsstatistikkDto>()
         every { iverksettClient.sendBehandlingsstatistikk(capture(behandlingsstatistikkSlot)) } just Runs
         every { behandlingService.hentSaksbehandling(behandling.id) } returns avslåttSaksbehandling
-        every { vedtakRepository.findByIdOrNull(behandling.id) } returns
-            Vedtak(
-                behandlingId = behandling.id,
-                resultatType = ResultatType.AVSLÅ,
-                periodeBegrunnelse = periodeBegrunnelse,
-                inntektBegrunnelse = inntektBegrunnelse,
-                saksbehandlerIdent = saksbehandlerId,
-                beslutterIdent = beslutterId,
-                avslåÅrsak = AvslagÅrsak.MINDRE_INNTEKTSENDRINGER,
+        every { vedtakRepository.findById(behandling.id) } returns
+            Optional.of(
+                Vedtak(
+                    behandlingId = behandling.id,
+                    resultatType = ResultatType.AVSLÅ,
+                    periodeBegrunnelse = periodeBegrunnelse,
+                    inntektBegrunnelse = inntektBegrunnelse,
+                    saksbehandlerIdent = saksbehandlerId,
+                    beslutterIdent = beslutterId,
+                    avslåÅrsak = AvslagÅrsak.MINDRE_INNTEKTSENDRINGER,
+                ),
             )
         val task =
             Task(
@@ -253,18 +257,20 @@ internal class BehandlingsstatistikkTaskTest {
         every { iverksettClient.sendBehandlingsstatistikk(capture(behandlingsstatistikkSlot)) } just Runs
         every { behandlingService.hentSaksbehandling(behandling.id) } returns
             saksbehandling.copy(stønadstype = StønadType.BARNETILSYN)
-        every { vedtakRepository.findByIdOrNull(behandling.id) } returns
-            Vedtak(
-                behandlingId = behandling.id,
-                resultatType = ResultatType.INNVILGE,
-                inntektBegrunnelse = inntektBegrunnelse,
-                barnetilsyn =
-                    BarnetilsynWrapper(
-                        emptyList(),
-                        begrunnelse,
-                    ),
-                saksbehandlerIdent = saksbehandlerId,
-                beslutterIdent = beslutterId,
+        every { vedtakRepository.findById(behandling.id) } returns
+            Optional.of(
+                Vedtak(
+                    behandlingId = behandling.id,
+                    resultatType = ResultatType.INNVILGE,
+                    inntektBegrunnelse = inntektBegrunnelse,
+                    barnetilsyn =
+                        BarnetilsynWrapper(
+                            emptyList(),
+                            begrunnelse,
+                        ),
+                    saksbehandlerIdent = saksbehandlerId,
+                    beslutterIdent = beslutterId,
+                ),
             )
 
         val task =

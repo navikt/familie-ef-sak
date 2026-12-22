@@ -16,7 +16,6 @@ import no.nav.familie.ef.sak.oppgave.TilordnetRessursService
 import no.nav.familie.ef.sak.repository.behandling
 import no.nav.familie.ef.sak.repository.fagsak
 import no.nav.familie.ef.sak.repository.fagsakpersoner
-import no.nav.familie.ef.sak.repository.findByIdOrThrow
 import no.nav.familie.ef.sak.repository.saksbehandling
 import no.nav.familie.ef.sak.repository.tilkjentYtelse
 import no.nav.familie.ef.sak.simulering.SimuleringService
@@ -34,9 +33,9 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import org.springframework.data.repository.findByIdOrNull
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.Optional
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -90,8 +89,8 @@ internal class SimuleringServiceTest {
         every { tilordnetRessursService.tilordnetRessursErInnloggetSaksbehandler(any()) } returns true
 
         every {
-            simuleringsresultatRepository.findByIdOrNull(behandling.id)
-        } returns mockSimuleringsResultat(behandling)
+            simuleringsresultatRepository.findById(behandling.id)
+        } returns Optional.of(mockSimuleringsResultat(behandling))
 
         val simulerSlot = slot<SimuleringDto>()
         every {
@@ -133,8 +132,8 @@ internal class SimuleringServiceTest {
             behandling(fagsak = fagsak, type = BehandlingType.FØRSTEGANGSBEHANDLING, status = BehandlingStatus.FATTER_VEDTAK)
         every { behandlingService.hentBehandling(any()) } returns behandling
         every {
-            simuleringsresultatRepository.findByIdOrNull(behandling.id)
-        } returns mockSimuleringsResultat(behandling)
+            simuleringsresultatRepository.findById(behandling.id)
+        } returns Optional.of(mockSimuleringsResultat(behandling))
         val simuleringsresultatDto = simuleringService.simuler(saksbehandling(fagsak, behandling))
         assertThat(simuleringsresultatDto).isNotNull
     }
@@ -162,7 +161,7 @@ internal class SimuleringServiceTest {
 
         val simulerSlot = slot<Simuleringsresultat>()
         every { simuleringsresultatRepository.insert(capture(simulerSlot)) } answers { firstArg() }
-        every { simuleringsresultatRepository.findByIdOrThrow(any()) } returns mockSimuleringsResultat(behandling)
+        every { simuleringsresultatRepository.findById(any()) } returns Optional.of(mockSimuleringsResultat(behandling))
 
         simuleringService.simuler(saksbehandling(id = behandling.id))
 
@@ -200,8 +199,8 @@ internal class SimuleringServiceTest {
         val tilkjentYtelse = tilkjentYtelse(behandlingId = behandling.id, personIdent = personIdent)
 
         every {
-            simuleringsresultatRepository.findByIdOrNull(any())
-        } returns mockSimuleringsResultat(behandling, lagretSimulering)
+            simuleringsresultatRepository.findById(any())
+        } returns Optional.of(mockSimuleringsResultat(behandling, lagretSimulering))
         every { tilkjentYtelseService.hentForBehandling(any()) } returns tilkjentYtelse
         every { iverksettClient.simuler(any()) } returns BeriketSimuleringsresultat(mockk(), nySimulering)
     }

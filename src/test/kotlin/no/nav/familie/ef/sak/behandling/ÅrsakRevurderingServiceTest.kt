@@ -21,8 +21,8 @@ import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
-import org.springframework.data.repository.findByIdOrNull
 import java.time.LocalDate
+import java.util.Optional
 import java.util.UUID
 
 internal class ÅrsakRevurderingServiceTest {
@@ -57,12 +57,12 @@ internal class ÅrsakRevurderingServiceTest {
         internal fun `skal ikke validere hvis det er førstegångsbehandling`() {
             service.validerHarGyldigRevurderingsinformasjon(førstegångsbehandling)
 
-            verify(exactly = 0) { årsakRevurderingsRepository.findByIdOrNull(førstegångsbehandling.id) }
+            verify(exactly = 0) { årsakRevurderingsRepository.findById(førstegångsbehandling.id) }
         }
 
         @Test
         internal fun `skal kaste feil hvis mottattDato mangler`() {
-            every { årsakRevurderingsRepository.findByIdOrNull(revurdering.id) } returns null
+            every { årsakRevurderingsRepository.findById(revurdering.id) } returns Optional.empty()
             assertThatThrownBy {
                 service.validerHarGyldigRevurderingsinformasjon(revurdering)
             }.hasMessageContaining("Behandlingen mangler årsak til revurdering.")
@@ -70,7 +70,7 @@ internal class ÅrsakRevurderingServiceTest {
 
         @Test
         internal fun `skal kaste feil hvis årsak revurdering mangler`() {
-            every { årsakRevurderingsRepository.findByIdOrNull(revurderingMedKravMottatt.id) } returns null
+            every { årsakRevurderingsRepository.findById(revurderingMedKravMottatt.id) } returns Optional.empty()
             assertThatThrownBy {
                 service.validerHarGyldigRevurderingsinformasjon(revurderingMedKravMottatt)
             }.hasMessageContaining("Behandlingen mangler årsak til revurdering.")

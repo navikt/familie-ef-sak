@@ -4,6 +4,7 @@ import io.mockk.every
 import io.mockk.mockk
 import no.nav.familie.ef.sak.brev.domain.BrevmottakerOrganisasjon
 import no.nav.familie.ef.sak.brev.domain.BrevmottakerPerson
+import no.nav.familie.ef.sak.brev.domain.Brevmottakere
 import no.nav.familie.ef.sak.brev.domain.MottakerRolle.BRUKER
 import no.nav.familie.ef.sak.brev.domain.MottakerRolle.FULLMEKTIG
 import no.nav.familie.ef.sak.brev.domain.MottakerRolle.VERGE
@@ -14,7 +15,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import org.springframework.data.repository.findByIdOrNull
+import java.util.Optional
 
 internal class BrevmottakereServiceTest {
     val brevmottakereRepository = mockk<BrevmottakereRepository>()
@@ -30,7 +31,7 @@ internal class BrevmottakereServiceTest {
 
     @Test
     fun `skal feile hvis brevmottakere settes til ingen mottakere`() {
-        every { brevmottakereRepository.findByIdOrNull(behandling.id) } returns mockk()
+        every { brevmottakereRepository.findById(behandling.id) } returns Optional.of(mockk<Brevmottakere>())
 
         val brevmottakereDto = BrevmottakereDto(personer = emptyList(), organisasjoner = emptyList())
 
@@ -44,7 +45,7 @@ internal class BrevmottakereServiceTest {
 
     @Test
     fun `skal feile hvis mer enn 4 brevmottakere`() {
-        every { brevmottakereRepository.findByIdOrNull(behandling.id) } returns mockk()
+        every { brevmottakereRepository.findById(behandling.id) } returns Optional.of(mockk<Brevmottakere>())
 
         val feil =
             assertThrows<ApiFeil> {
@@ -59,7 +60,7 @@ internal class BrevmottakereServiceTest {
 
     @Test
     fun `skal feile hvis samme mottaker legges til flere ganger`() {
-        every { brevmottakereRepository.findByIdOrNull(behandling.id) } returns mockk()
+        every { brevmottakereRepository.findById(behandling.id) } returns Optional.of(mockk<Brevmottakere>())
 
         val brevmottakereDto =
             BrevmottakereDto(
@@ -92,7 +93,7 @@ internal class BrevmottakereServiceTest {
 
     @Test
     fun `skal feile hvis saksbehandler ikke eier behandling`() {
-        every { brevmottakereRepository.findByIdOrNull(behandling.id) } returns mockk()
+        every { brevmottakereRepository.findById(behandling.id) } returns Optional.of(mockk<Brevmottakere>())
         every { tilordnetRessursService.tilordnetRessursErInnloggetSaksbehandler(any()) } returns false
 
         val brevmottakereDto =
@@ -121,7 +122,7 @@ internal class BrevmottakereServiceTest {
 
     @Test
     fun `skal feile hvis samme organisasjon legges til flere ganger`() {
-        every { brevmottakereRepository.findByIdOrNull(behandling.id) } returns mockk()
+        every { brevmottakereRepository.findById(behandling.id) } returns Optional.of(mockk<Brevmottakere>())
 
         val brevmottakereDto =
             BrevmottakereDto(

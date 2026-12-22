@@ -6,8 +6,8 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowable
 import org.junit.jupiter.api.Test
 import org.springframework.data.repository.CrudRepository
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Repository
+import java.util.Optional
 
 internal class RepositoryUtilTest {
     private data class TestDomene(
@@ -20,7 +20,7 @@ internal class RepositoryUtilTest {
     @Test
     internal fun `findOrThrow - kaster exception`() {
         val testRepository = mockk<TestRepository>()
-        every { testRepository.findByIdOrNull(any()) } returns null
+        every { testRepository.findById(any()) } returns Optional.empty()
         assertThat(catchThrowable { testRepository.findByIdOrThrow("123") })
             .hasMessage("Finner ikke TestDomene med id=123")
             .isInstanceOf(IllegalStateException::class.java)
@@ -29,7 +29,7 @@ internal class RepositoryUtilTest {
     @Test
     internal fun findOrThrow() {
         val testRepository = mockk<TestRepository>()
-        every { testRepository.findByIdOrNull(any()) } returns TestDomene("")
+        every { testRepository.findById(any()) } returns Optional.of(TestDomene(""))
         assertThat(testRepository.findByIdOrThrow("123")).isNotNull
     }
 }

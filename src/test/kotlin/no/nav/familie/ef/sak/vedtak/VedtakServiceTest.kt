@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.Optional
 import java.util.UUID
 
 class VedtakServiceTest {
@@ -53,11 +54,13 @@ class VedtakServiceTest {
 
     @BeforeEach
     fun setUp() {
-        every { vedtakService.hentVedtak(behandlingId) } returns
-            vedtak(
-                behandlingId = behandlingId,
-                inntekter = inntektWrapper,
-                perioder = periodeWrapper,
+        every { vedtakRepository.findById(behandlingId) } returns
+            Optional.of(
+                vedtak(
+                    behandlingId = behandlingId,
+                    inntekter = inntektWrapper,
+                    perioder = periodeWrapper,
+                ),
             )
     }
 

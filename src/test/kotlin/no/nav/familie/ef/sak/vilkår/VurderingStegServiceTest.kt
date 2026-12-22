@@ -47,8 +47,8 @@ import org.assertj.core.api.Assertions.catchThrowable
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.springframework.data.repository.findByIdOrNull
 import java.time.LocalDateTime
+import java.util.Optional
 import java.util.UUID
 
 internal class VurderingStegServiceTest {
@@ -137,7 +137,7 @@ internal class VurderingStegServiceTest {
     @Test
     internal fun `kan ikke oppdatere vilkårsvurdering koblet til en behandling som ikke finnes`() {
         val vurderingId = UUID.randomUUID()
-        every { vilkårsvurderingRepository.findByIdOrNull(vurderingId) } returns null
+        every { vilkårsvurderingRepository.findById(vurderingId) } returns Optional.empty()
         assertThat(
             catchThrowable {
                 vurderingStegService.oppdaterVilkår(
@@ -238,7 +238,7 @@ internal class VurderingStegServiceTest {
                 resultat = Vilkårsresultat.IKKE_TATT_STILLING_TIL,
                 VilkårType.FORUTGÅENDE_MEDLEMSKAP,
             )
-        every { vilkårsvurderingRepository.findByIdOrNull(vilkårsvurdering.id) } returns vilkårsvurdering
+        every { vilkårsvurderingRepository.findById(vilkårsvurdering.id) } returns Optional.of(vilkårsvurdering)
 
         assertThat(
             catchThrowable {
@@ -371,7 +371,7 @@ internal class VurderingStegServiceTest {
                 OVERGANGSSTØNAD,
             ).map { if (it.type == vilkårsvurdering.type) vilkårsvurdering else it }
 
-        every { vilkårsvurderingRepository.findByIdOrNull(vilkårsvurdering.id) } returns vilkårsvurdering
+        every { vilkårsvurderingRepository.findById(vilkårsvurdering.id) } returns Optional.of(vilkårsvurdering)
         every { vilkårsvurderingRepository.findByBehandlingId(behandlingId) } returns vilkårsvurderinger
         every { vilkårsvurderingRepository.update(capture(lagretVilkårsvurdering)) } answers
             { it.invocation.args.first() as Vilkårsvurdering }

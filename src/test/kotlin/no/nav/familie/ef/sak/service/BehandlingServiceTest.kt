@@ -26,7 +26,6 @@ import no.nav.familie.ef.sak.infrastruktur.sikkerhet.SikkerhetContext
 import no.nav.familie.ef.sak.oppgave.TilordnetRessursService
 import no.nav.familie.ef.sak.repository.behandling
 import no.nav.familie.ef.sak.repository.fagsak
-import no.nav.familie.ef.sak.repository.findByIdOrThrow
 import no.nav.familie.kontrakter.ef.felles.BehandlingÅrsak
 import no.nav.familie.prosessering.internal.TaskService
 import org.assertj.core.api.Assertions.assertThat
@@ -41,6 +40,7 @@ import org.junit.jupiter.api.assertThrows
 import org.springframework.http.HttpStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.Optional
 import java.util.UUID
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -126,8 +126,8 @@ internal class BehandlingServiceTest {
             henleggTilhørendeOppgave: Boolean = true,
         ) {
             every {
-                behandlingRepository.findByIdOrThrow(any())
-            } returns behandling
+                behandlingRepository.findById(any())
+            } returns Optional.of(behandling)
 
             behandlingService.henleggBehandling(behandling.id, HenlagtDto(henlagtÅrsak), henleggTilhørendeOppgave)
             assertThat(behandlingSlot.captured.status).isEqualTo(BehandlingStatus.FERDIGSTILT)
@@ -170,8 +170,8 @@ internal class BehandlingServiceTest {
             henlagtÅrsak: HenlagtÅrsak,
         ) {
             every {
-                behandlingRepository.findByIdOrThrow(any())
-            } returns behandling
+                behandlingRepository.findById(any())
+            } returns Optional.of(behandling)
 
             val feil: ApiFeil =
                 assertThrows {
@@ -190,16 +190,16 @@ internal class BehandlingServiceTest {
         @Test
         internal fun `skal sette vedtakstidspunkt når man setter resultat`() {
             every {
-                behandlingRepository.findByIdOrThrow(any())
-            } returns behandling.copy(resultat = BehandlingResultat.IKKE_SATT)
+                behandlingRepository.findById(any())
+            } returns Optional.of(behandling.copy(resultat = BehandlingResultat.IKKE_SATT))
             behandlingService.oppdaterResultatPåBehandling(UUID.randomUUID(), BehandlingResultat.INNVILGET)
         }
 
         @Test
         internal fun `skal feile hvis resultatet på behandlingen allerede er satt`() {
             every {
-                behandlingRepository.findByIdOrThrow(any())
-            } returns behandling.copy(resultat = BehandlingResultat.INNVILGET)
+                behandlingRepository.findById(any())
+            } returns Optional.of(behandling.copy(resultat = BehandlingResultat.INNVILGET))
             assertThatThrownBy {
                 behandlingService.oppdaterResultatPåBehandling(UUID.randomUUID(), BehandlingResultat.INNVILGET)
             }.hasMessageContaining("Kan ikke endre resultat på behandling når resultat")
@@ -221,8 +221,8 @@ internal class BehandlingServiceTest {
         every { tilordnetRessursService.tilordnetRessursErInnloggetSaksbehandler(any()) } returns false
 
         every {
-            behandlingRepository.findByIdOrThrow(any())
-        } returns behandling
+            behandlingRepository.findById(any())
+        } returns Optional.of(behandling)
 
         val feil: ApiFeil =
             assertThrows {

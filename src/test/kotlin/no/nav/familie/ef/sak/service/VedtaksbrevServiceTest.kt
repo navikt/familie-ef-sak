@@ -26,7 +26,6 @@ import no.nav.familie.ef.sak.oppgave.TilordnetRessursService
 import no.nav.familie.ef.sak.opplysninger.personopplysninger.PersonopplysningerService
 import no.nav.familie.ef.sak.repository.behandling
 import no.nav.familie.ef.sak.repository.fagsak
-import no.nav.familie.ef.sak.repository.findByIdOrThrow
 import no.nav.familie.ef.sak.repository.saksbehandler
 import no.nav.familie.ef.sak.repository.saksbehandling
 import no.nav.familie.ef.sak.repository.vedtak
@@ -42,6 +41,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.http.HttpStatus.BAD_REQUEST
 import java.time.LocalDateTime
+import java.util.Optional
 
 internal class VedtaksbrevServiceTest {
     private val fagsak = fagsak(setOf(PersonIdent("12345678910")))
@@ -97,7 +97,7 @@ internal class VedtaksbrevServiceTest {
         every { personopplysningerService.hentGjeldeneNavn(any()) } returns navnMap
         every { vedtaksbrevRepository.existsById(any()) } returns true
         every { vedtaksbrevRepository.update(capture(vedtaksbrevSlot)) } returns vedtaksbrev
-        every { vedtaksbrevRepository.findByIdOrThrow(any()) } returns vedtaksbrev
+        every { vedtaksbrevRepository.findById(any()) } returns Optional.of(vedtaksbrev)
         every { familieDokumentClient.genererPdfFraHtml(any()) } returns "123".toByteArray()
         every { oppgaveClient.hentSaksbehandlerInfo(any()) } returns saksbehandler()
 
@@ -118,7 +118,7 @@ internal class VedtaksbrevServiceTest {
 
     @Test
     internal fun `lagBeslutterBrev - skal kaste feil hvis behandlingen ikke har riktig steg`() {
-        every { vedtaksbrevRepository.findByIdOrThrow(any()) } returns vedtaksbrev
+        every { vedtaksbrevRepository.findById(any()) } returns Optional.of(vedtaksbrev)
 
         val feil =
             assertThrows<Feil> {
@@ -136,7 +136,7 @@ internal class VedtaksbrevServiceTest {
 
     @Test
     internal fun `lagBeslutterBrev - skal kaste feil hvis behandlingen ikke har riktig status`() {
-        every { vedtaksbrevRepository.findByIdOrThrow(any()) } returns vedtaksbrev
+        every { vedtaksbrevRepository.findById(any()) } returns Optional.of(vedtaksbrev)
 
         val feilFerdigstilt =
             assertThrows<Feil> {
@@ -170,7 +170,7 @@ internal class VedtaksbrevServiceTest {
 
     @Test
     internal fun `skal kaste feil når det finnes beslutterpdf i forveien`() {
-        every { vedtaksbrevRepository.findByIdOrThrow(any()) } returns vedtaksbrev.copy(beslutterPdf = Fil("123".toByteArray()))
+        every { vedtaksbrevRepository.findById(any()) } returns Optional.of(vedtaksbrev.copy(beslutterPdf = Fil("123".toByteArray())))
 
         val feil =
             assertThrows<Feil> {
@@ -188,7 +188,7 @@ internal class VedtaksbrevServiceTest {
     @Test
     internal fun `skal lage brev med innlogget beslutterident beslutterident `() {
         val beslutterIdent = SikkerhetContext.hentSaksbehandler()
-        every { vedtaksbrevRepository.findByIdOrThrow(any()) } returns vedtaksbrev.copy(beslutterident = "tilfeldigvisFeilIdent")
+        every { vedtaksbrevRepository.findById(any()) } returns Optional.of(vedtaksbrev.copy(beslutterident = "tilfeldigvisFeilIdent"))
         val brevSlot = slot<Vedtaksbrev>()
         every { vedtaksbrevRepository.update(capture(brevSlot)) } returns mockk()
         every { familieDokumentClient.genererPdfFraHtml(any()) } returns "brev".toByteArray()
@@ -258,7 +258,7 @@ internal class VedtaksbrevServiceTest {
 
     @Test
     fun `skal kaste feil hvis saksbehandlerHtml ikke inneholder placeholder for besluttersignatur`() {
-        every { vedtaksbrevRepository.findByIdOrThrow(any()) } returns vedtaksbrev.copy(saksbehandlerHtml = "html uten placeholder")
+        every { vedtaksbrevRepository.findById(any()) } returns Optional.of(vedtaksbrev.copy(saksbehandlerHtml = "html uten placeholder"))
         every { oppgaveClient.hentSaksbehandlerInfo(any()) } returns saksbehandler()
 
         val feilmelding =
@@ -272,8 +272,8 @@ internal class VedtaksbrevServiceTest {
     internal fun `skal kunne signere brev som kode 6 uten at det inneholder BESLUTTER_SIGNATUR_PLACEHOLDER`() {
         every { personopplysningerService.hentStrengesteAdressebeskyttelseForPersonMedRelasjoner(any()) } returns STRENGT_FORTROLIG
         every { familieDokumentClient.genererPdfFraHtml(any()) } returns "123".toByteArray()
-        every { vedtaksbrevRepository.findByIdOrThrow(any()) } returns
-            vedtaksbrev.copy(saksbehandlerHtml = "html uten placeholder")
+        every { vedtaksbrevRepository.findById(any()) } returns
+            Optional.of(vedtaksbrev.copy(saksbehandlerHtml = "html uten placeholder"))
 
         vedtaksbrevService.forhåndsvisBeslutterBrev(saksbehandling(fagsak, behandlingForBeslutter))
     }
@@ -283,8 +283,8 @@ internal class VedtaksbrevServiceTest {
         val htmlSlot = slot<String>()
 
         every {
-            vedtaksbrevRepository.findByIdOrThrow(any())
-        } returns vedtaksbrev.copy(saksbehandlerHtml = "html med placeholder $BESLUTTER_SIGNATUR_PLACEHOLDER og en liten avslutning")
+            vedtaksbrevRepository.findById(any())
+        } returns Optional.of(vedtaksbrev.copy(saksbehandlerHtml = "html med placeholder $BESLUTTER_SIGNATUR_PLACEHOLDER og en liten avslutning"))
         every { vedtaksbrevRepository.update(any()) } returns vedtaksbrev
         every { familieDokumentClient.genererPdfFraHtml(capture(htmlSlot)) } returns "123".toByteArray()
         every { oppgaveClient.hentSaksbehandlerInfo(any()) } returns saksbehandler()
