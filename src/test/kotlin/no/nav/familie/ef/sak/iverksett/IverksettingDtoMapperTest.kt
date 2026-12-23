@@ -21,6 +21,7 @@ import no.nav.familie.ef.sak.behandlingshistorikk.BehandlingshistorikkService
 import no.nav.familie.ef.sak.behandlingshistorikk.domain.Behandlingshistorikk
 import no.nav.familie.ef.sak.beregning.Grunnbeløpsperioder
 import no.nav.familie.ef.sak.brev.BrevmottakereRepository
+import no.nav.familie.ef.sak.brev.domain.Brevmottakere
 import no.nav.familie.ef.sak.brev.domain.MottakerRolle
 import no.nav.familie.ef.sak.felles.util.DatoUtil
 import no.nav.familie.ef.sak.felles.util.opprettGrunnlagsdata
@@ -91,7 +92,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import org.springframework.data.repository.findByIdOrNull
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -158,13 +158,15 @@ internal class IverksettingDtoMapperTest {
                 steg = StegType.SEND_TIL_BESLUTTER,
             )
         every { behandlingshistorikkService.finnSisteBehandlingshistorikk(any(), any()) } returns behandlingshistorikk
-        every { brevmottakereRepository.findByIdOrNull(any()) } returns null
-        every { årsakRevurderingsRepository.findByIdOrNull(any()) } returns
-            ÅrsakRevurdering(
-                behandlingId = saksbehandling.id,
-                opplysningskilde = Opplysningskilde.MELDING_MODIA,
-                årsak = Revurderingsårsak.ENDRING_INNTEKT,
-                beskrivelse = "beskrivelse",
+        every { brevmottakereRepository.findById(any()) } returns Optional.empty()
+        every { årsakRevurderingsRepository.findById(any()) } returns
+            Optional.of(
+                ÅrsakRevurdering(
+                    behandlingId = saksbehandling.id,
+                    opplysningskilde = Opplysningskilde.MELDING_MODIA,
+                    årsak = Revurderingsårsak.ENDRING_INNTEKT,
+                    beskrivelse = "beskrivelse",
+                ),
             )
         every { oppfølgingsoppgaveService.hentOppgaverForOpprettelseEllerNull(any()) } returns null
         every { behandlingRepository.findById(any()) } returns Optional.of(forrigeBehandling)
@@ -550,7 +552,7 @@ internal class IverksettingDtoMapperTest {
                 ),
             )
         every { vedtakService.hentVedtak(any()) } returns jsonMapper.readValue(vedtakJson)
-        every { brevmottakereRepository.findByIdOrNull(any()) } returns jsonMapper.readValue(brevmottakereJson)
+        every { brevmottakereRepository.findById(any()) } returns Optional.of(jsonMapper.readValue<Brevmottakere>(brevmottakereJson))
         every { tilbakekrevingService.hentTilbakekreving(any()) } returns jsonMapper.readValue(tilbakekrevingJson)
         every { simuleringService.hentLagretSimuleringsoppsummering(any()) } returns
             jsonMapper.readValue(

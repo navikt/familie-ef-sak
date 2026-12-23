@@ -34,8 +34,8 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.cache.concurrent.ConcurrentMapCacheManager
-import org.springframework.data.repository.findByIdOrNull
 import java.time.LocalDate
+import java.util.Optional
 
 internal class VilkårGrunnlagServiceTest {
     private val grunnlagsdataRepository = mockk<GrunnlagsdataRepository>()
@@ -148,14 +148,14 @@ internal class VilkårGrunnlagServiceTest {
     @Test
     internal fun `mapping går ok`() {
         val data = grunnlagsdataService.hentFraRegisterForPersonOgAndreForeldre("1", emptyList())
-        every { grunnlagsdataRepository.findByIdOrNull(behandlingId) } returns Grunnlagsdata(behandlingId, data)
+        every { grunnlagsdataRepository.findById(behandlingId) } returns Optional.of(Grunnlagsdata(behandlingId, data))
         service.hentGrunnlag(behandlingId, søknadOvergangsstønad, søknadOvergangsstønad.fødselsnummer, barn)
     }
 
     @Test
     internal fun `sortering av barnMedSamvær`() {
         val data = grunnlagsdataService.hentFraRegisterForPersonOgAndreForeldre("1", emptyList())
-        every { grunnlagsdataRepository.findByIdOrNull(behandlingId) } returns Grunnlagsdata(behandlingId, data)
+        every { grunnlagsdataRepository.findById(behandlingId) } returns Optional.of(Grunnlagsdata(behandlingId, data))
 
         val grunnlag = service.hentGrunnlag(behandlingId, søknadOvergangsstønad, søknadOvergangsstønad.fødselsnummer, barn)
 
@@ -167,7 +167,7 @@ internal class VilkårGrunnlagServiceTest {
     @Test
     internal fun `skal ikke ha barnepass for overgangsstønad`() {
         val data = grunnlagsdataService.hentFraRegisterForPersonOgAndreForeldre("1", emptyList())
-        every { grunnlagsdataRepository.findByIdOrNull(behandlingId) } returns Grunnlagsdata(behandlingId, data)
+        every { grunnlagsdataRepository.findById(behandlingId) } returns Optional.of(Grunnlagsdata(behandlingId, data))
 
         val grunnlag = service.hentGrunnlag(behandlingId, søknadOvergangsstønad, søknadOvergangsstønad.fødselsnummer, barn)
 
@@ -179,7 +179,7 @@ internal class VilkårGrunnlagServiceTest {
     @Test
     internal fun `skal ha barnepass for barnetilsyn`() {
         val data = grunnlagsdataService.hentFraRegisterForPersonOgAndreForeldre("1", emptyList())
-        every { grunnlagsdataRepository.findByIdOrNull(behandlingId) } returns Grunnlagsdata(behandlingId, data)
+        every { grunnlagsdataRepository.findById(behandlingId) } returns Optional.of(Grunnlagsdata(behandlingId, data))
         every { fagsakService.hentFagsakForBehandling(behandlingId) } returns fagsak.copy(stønadstype = StønadType.BARNETILSYN)
 
         val grunnlag = service.hentGrunnlag(behandlingId, søknadBarnetilsyn, søknadOvergangsstønad.fødselsnummer, barnBarnetilsyn)
@@ -240,7 +240,7 @@ internal class VilkårGrunnlagServiceTest {
     @Test
     internal fun `skal mappe registergrunnlag`() {
         val data = grunnlagsdataService.hentFraRegisterForPersonOgAndreForeldre("1", emptyList())
-        every { grunnlagsdataRepository.findByIdOrNull(behandlingId) } returns Grunnlagsdata(behandlingId, data)
+        every { grunnlagsdataRepository.findById(behandlingId) } returns Optional.of(Grunnlagsdata(behandlingId, data))
 
         val grunnlag = service.hentGrunnlag(behandlingId, søknadOvergangsstønad, søknadOvergangsstønad.fødselsnummer, barn)
         assertThat(grunnlag.personalia.personIdent).isEqualTo(søknadOvergangsstønad.fødselsnummer)
@@ -252,7 +252,7 @@ internal class VilkårGrunnlagServiceTest {
     @Test
     internal fun `skal mappe oppholdsland og land i medlemskap`() {
         val data = grunnlagsdataService.hentFraRegisterForPersonOgAndreForeldre("1", emptyList())
-        every { grunnlagsdataRepository.findByIdOrNull(behandlingId) } returns Grunnlagsdata(behandlingId, data)
+        every { grunnlagsdataRepository.findById(behandlingId) } returns Optional.of(Grunnlagsdata(behandlingId, data))
 
         val grunnlag = service.hentGrunnlag(behandlingId, søknadOvergangsstønad, søknadOvergangsstønad.fødselsnummer, barn)
         val test = grunnlag.medlemskap.søknadsgrunnlag

@@ -8,7 +8,6 @@ import no.nav.familie.ef.sak.behandling.domain.BehandlingStatus
 import no.nav.familie.ef.sak.infrastruktur.exception.Feil
 import no.nav.familie.ef.sak.repository.behandling
 import no.nav.familie.ef.sak.repository.fagsak
-import no.nav.familie.ef.sak.repository.findByIdOrThrow
 import no.nav.familie.ef.sak.simulering.Simuleringsresultat
 import no.nav.familie.ef.sak.simulering.SimuleringsresultatRepository
 import no.nav.familie.ef.sak.tilbakekreving.domain.Tilbakekreving
@@ -19,9 +18,9 @@ import no.nav.familie.kontrakter.felles.simulering.Simuleringsoppsummering
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import org.springframework.data.repository.findByIdOrNull
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.Optional
 import java.util.UUID
 
 class TilbakekrevingOppryddingServiceTest {
@@ -93,35 +92,39 @@ class TilbakekrevingOppryddingServiceTest {
 
     @Test
     internal fun `Skal ikke slette tilbakekreving dersom behandling er låst`() {
-        every { behandlingRepository.findByIdOrThrow(any()) } returns behandling.copy(status = BehandlingStatus.FERDIGSTILT)
+        every { behandlingRepository.findById(any()) } returns Optional.of(behandling.copy(status = BehandlingStatus.FERDIGSTILT))
         assertThrows<Feil> { oppryddingService.slettTilbakekrevingsvalgHvisIngenFeilutbetalingEllerForskjelligBeløp(UUID.randomUUID(), simuleringsoppsummering) }
     }
 
     private fun mockhentBehandling() {
-        every { behandlingRepository.findByIdOrThrow(any()) } returns behandling
+        every { behandlingRepository.findById(any()) } returns Optional.of(behandling)
     }
 
     private fun mockHentLagretTilbakekreving(tilbakekrevingsvalg: Tilbakekrevingsvalg) {
-        every { tilbakekrevingRepository.findByIdOrThrow(any()) } returns
-            Tilbakekreving(
-                behandlingId = UUID.randomUUID(),
-                valg = tilbakekrevingsvalg,
-                varseltekst = "forventetVarseltekst",
-                begrunnelse = "ingen",
+        every { tilbakekrevingRepository.findById(any()) } returns
+            Optional.of(
+                Tilbakekreving(
+                    behandlingId = UUID.randomUUID(),
+                    valg = tilbakekrevingsvalg,
+                    varseltekst = "forventetVarseltekst",
+                    begrunnelse = "ingen",
+                ),
             )
     }
 
     private fun mockHentLagretSimuleringsresultat(feilutbetaltBeløp: Int) {
-        every { simuleringsresultatRepository.findByIdOrNull(any()) }
+        every { simuleringsresultatRepository.findById(any()) }
             .returns(
-                Simuleringsresultat(
-                    behandlingId = UUID.randomUUID(),
-                    data = DetaljertSimuleringResultat(emptyList()),
-                    beriketData =
-                        BeriketSimuleringsresultat(
-                            mockk(),
-                            simuleringsoppsummering.copy(feilutbetaling = BigDecimal(feilutbetaltBeløp)),
-                        ),
+                Optional.of(
+                    Simuleringsresultat(
+                        behandlingId = UUID.randomUUID(),
+                        data = DetaljertSimuleringResultat(emptyList()),
+                        beriketData =
+                            BeriketSimuleringsresultat(
+                                mockk(),
+                                simuleringsoppsummering.copy(feilutbetaling = BigDecimal(feilutbetaltBeløp)),
+                            ),
+                    ),
                 ),
             )
     }

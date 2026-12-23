@@ -10,6 +10,7 @@ import no.nav.familie.ef.sak.iverksett.IverksettClient
 import no.nav.familie.ef.sak.oppgave.TilordnetRessursService
 import no.nav.familie.ef.sak.simulering.SimuleringController
 import no.nav.familie.ef.sak.simulering.SimuleringService
+import no.nav.familie.ef.sak.simulering.Simuleringsresultat
 import no.nav.familie.ef.sak.simulering.SimuleringsresultatRepository
 import no.nav.familie.ef.sak.tilbakekreving.TilbakekrevingOppryddingService
 import no.nav.familie.ef.sak.tilkjentytelse.TilkjentYtelseService
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.Optional
 import java.util.UUID
 
 internal class SimuleringControllerTest {
@@ -57,7 +59,7 @@ internal class SimuleringControllerTest {
         every { saksbehandling.forrigeBehandlingId } returns UUID.randomUUID()
         every { behandlingService.hentSaksbehandling(behandlingId) } returns saksbehandling
         every { tilgangService.validerTilgangTilBehandling(saksbehandling, AuditLoggerEvent.UPDATE) } returns Unit
-        every { simuleringService.simuler(saksbehandling) } returns lagSimuleringoppsummering()
+        every { saksbehandling.id } returns behandlingId
     }
 
     @Test
@@ -65,10 +67,17 @@ internal class SimuleringControllerTest {
         val lagretSimuleringoppsummering = lagSimuleringoppsummering()
         val simuleringOppsummering = lagSimuleringoppsummering(feilutbetaling = BigDecimal.ONE)
 
-        every { simuleringService.hentLagretSimmuleringsresultat(any()) } returns
-            BeriketSimuleringsresultat(
-                DetaljertSimuleringResultat(emptyList()),
-                lagretSimuleringoppsummering,
+        every { simuleringResultatRepository.findById(any()) } returns
+            Optional.of(
+                Simuleringsresultat(
+                    behandlingId = behandlingId,
+                    data = DetaljertSimuleringResultat(emptyList()),
+                    beriketData =
+                        BeriketSimuleringsresultat(
+                            DetaljertSimuleringResultat(emptyList()),
+                            lagretSimuleringoppsummering,
+                        ),
+                ),
             )
         every { iverksettClient.simuler(any()) } returns
             BeriketSimuleringsresultat(
@@ -85,10 +94,17 @@ internal class SimuleringControllerTest {
         val lagretSimuleringoppsummering = lagSimuleringoppsummering()
         val simuleringOppsummering = lagSimuleringoppsummering(feilutbetaling = BigDecimal.ONE, etterbetaling = BigDecimal.ONE)
 
-        every { simuleringService.hentLagretSimmuleringsresultat(any()) } returns
-            BeriketSimuleringsresultat(
-                DetaljertSimuleringResultat(emptyList()),
-                lagretSimuleringoppsummering,
+        every { simuleringResultatRepository.findById(any()) } returns
+            Optional.of(
+                Simuleringsresultat(
+                    behandlingId = behandlingId,
+                    data = DetaljertSimuleringResultat(emptyList()),
+                    beriketData =
+                        BeriketSimuleringsresultat(
+                            DetaljertSimuleringResultat(emptyList()),
+                            lagretSimuleringoppsummering,
+                        ),
+                ),
             )
         every { iverksettClient.simuler(any()) } returns
             BeriketSimuleringsresultat(
@@ -105,10 +121,17 @@ internal class SimuleringControllerTest {
         val lagretSimuleringoppsummering = lagSimuleringoppsummering()
         val simuleringOppsummering = lagSimuleringoppsummering()
 
-        every { simuleringService.hentLagretSimmuleringsresultat(any()) } returns
-            BeriketSimuleringsresultat(
-                DetaljertSimuleringResultat(emptyList()),
-                lagretSimuleringoppsummering,
+        every { simuleringResultatRepository.findById(any()) } returns
+            Optional.of(
+                Simuleringsresultat(
+                    behandlingId = behandlingId,
+                    data = DetaljertSimuleringResultat(emptyList()),
+                    beriketData =
+                        BeriketSimuleringsresultat(
+                            DetaljertSimuleringResultat(emptyList()),
+                            lagretSimuleringoppsummering,
+                        ),
+                ),
             )
         every { iverksettClient.simuler(any()) } returns
             BeriketSimuleringsresultat(

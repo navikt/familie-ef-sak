@@ -40,9 +40,9 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.cache.concurrent.ConcurrentMapCacheManager
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
 import java.time.LocalDate
+import java.util.Optional
 
 internal class GrunnlagsdataServiceTest {
     private val featureToggleService = mockk<FeatureToggleService>()
@@ -123,7 +123,7 @@ internal class GrunnlagsdataServiceTest {
         val behandlingId = behandling.id
 
         every { featureToggleService.isEnabled(any()) } returns true
-        every { grunnlagsdataRepository.findByIdOrNull(behandlingId) } returns null
+        every { grunnlagsdataRepository.findById(behandlingId) } returns Optional.empty()
         every { behandlingService.hentBehandling(behandlingId) } returns behandling
         assertThat(catchThrowable { service.hentGrunnlagsdata(behandlingId) })
 

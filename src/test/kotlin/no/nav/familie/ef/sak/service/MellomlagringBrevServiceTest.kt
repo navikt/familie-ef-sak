@@ -15,8 +15,8 @@ import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
-import org.springframework.data.repository.findByIdOrNull
 import java.time.LocalDate
+import java.util.Optional
 import java.util.UUID
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -42,7 +42,7 @@ internal class MellomlagringBrevServiceTest {
 
     @Test
     fun `hentOgValiderMellomlagretBrev skal returnere mellomlagret brev`() {
-        every { mellomlagerBrevRepository.findByIdOrNull(behandlingId) } returns mellomlagretBrev
+        every { mellomlagerBrevRepository.findById(behandlingId) } returns Optional.of(mellomlagretBrev)
 
         assertThat(
             mellomlagringBrevService.hentOgValiderMellomlagretBrev(
@@ -59,13 +59,15 @@ internal class MellomlagringBrevServiceTest {
 
     @Test
     fun `hentOgValiderMellomlagretBrev skal returnere null når sanityVersjon ikke matcher`() {
-        every { mellomlagerBrevRepository.findByIdOrNull(behandlingId) } returns
-            MellomlagretBrev(
-                behandlingId,
-                brevverdier,
-                brevmal,
-                "1",
-                LocalDate.now(),
+        every { mellomlagerBrevRepository.findById(behandlingId) } returns
+            Optional.of(
+                MellomlagretBrev(
+                    behandlingId,
+                    brevverdier,
+                    brevmal,
+                    "1",
+                    LocalDate.now(),
+                ),
             )
         assertThat(mellomlagringBrevService.hentOgValiderMellomlagretBrev(behandlingId, "2")).isNull()
     }

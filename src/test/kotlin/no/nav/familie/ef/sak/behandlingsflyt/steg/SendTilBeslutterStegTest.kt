@@ -37,7 +37,6 @@ import no.nav.familie.ef.sak.oppfølgingsoppgave.OppfølgingsoppgaveService
 import no.nav.familie.ef.sak.oppgave.Oppgave
 import no.nav.familie.ef.sak.oppgave.TilordnetRessursService
 import no.nav.familie.ef.sak.repository.fagsak
-import no.nav.familie.ef.sak.repository.findByIdOrThrow
 import no.nav.familie.ef.sak.repository.saksbehandling
 import no.nav.familie.ef.sak.repository.vedtak
 import no.nav.familie.ef.sak.simulering.SimuleringService
@@ -60,9 +59,9 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import org.springframework.data.repository.findByIdOrNull
 import java.math.BigDecimal
 import java.time.LocalDateTime
+import java.util.Optional
 import java.util.Properties
 import java.util.UUID
 
@@ -165,7 +164,7 @@ internal class SendTilBeslutterStegTest {
                 type = Oppgavetype.BehandleSak,
             )
 
-        every { vedtaksbrevRepository.findByIdOrThrow(any()) } returns vedtaksbrev
+        every { vedtaksbrevRepository.findById(any()) } returns Optional.of(vedtaksbrev)
         every { vedtaksbrevRepository.update(any()) } returns vedtaksbrev
 
         every { vurderingService.erAlleVilkårOppfylt(any()) } returns true
@@ -334,7 +333,7 @@ internal class SendTilBeslutterStegTest {
 
     @Test
     internal fun `Skal feile hvis saksbehandlersignatur i vedtaksbrev er ulik saksbehandleren som sendte til beslutter`() {
-        every { vedtaksbrevRepository.findByIdOrThrow(any()) } returns vedtaksbrev.copy(saksbehandlersignatur = "Saksbehandler A")
+        every { vedtaksbrevRepository.findById(any()) } returns Optional.of(vedtaksbrev.copy(saksbehandlersignatur = "Saksbehandler A"))
         every { vedtakService.hentVedtaksresultat(any()) } returns ResultatType.INNVILGE
         mockBrukerContext("Saksbehandler B")
 
@@ -349,7 +348,7 @@ internal class SendTilBeslutterStegTest {
         beslutteVedtakSteg.validerSteg(behandling)
 
         verify(exactly = 0) {
-            vedtaksbrevRepository.findByIdOrNull(any())
+            vedtaksbrevRepository.findById(any())
         }
     }
 
