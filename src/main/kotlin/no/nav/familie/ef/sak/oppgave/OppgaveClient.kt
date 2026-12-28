@@ -11,11 +11,13 @@ import no.nav.familie.kontrakter.felles.getDataOrThrow
 import no.nav.familie.kontrakter.felles.oppgave.FinnMappeResponseDto
 import no.nav.familie.kontrakter.felles.oppgave.FinnOppgaveRequest
 import no.nav.familie.kontrakter.felles.oppgave.FinnOppgaveResponseDto
+import no.nav.familie.kontrakter.felles.oppgave.FordelOppgaveRequest
 import no.nav.familie.kontrakter.felles.oppgave.OppdaterOppgaveNokkelordRequest
 import no.nav.familie.kontrakter.felles.oppgave.Oppgave
 import no.nav.familie.kontrakter.felles.oppgave.OppgaveResponse
 import no.nav.familie.kontrakter.felles.oppgave.OpprettOppgaveRequest
 import no.nav.familie.kontrakter.felles.saksbehandler.Saksbehandler
+import no.nav.familie.kontrakter.felles.saksbehandler.SaksbehandlerRequest
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
@@ -94,15 +96,14 @@ class OppgaveClient(
     }
 
     fun hentSaksbehandlerInfo(navIdent: String): Saksbehandler {
-        val uri = URI.create("$saksbehandlerUri/$navIdent")
-
         val respons =
             restClient
-                .get()
-                .uri(uri)
+                .post()
+                .uri(saksbehandlerUri)
+                .body(SaksbehandlerRequest(navIdent = navIdent))
                 .retrieve()
                 .body<Ressurs<Saksbehandler>>()!!
-        return pakkUtRespons(respons, uri, "hentSaksbehandlerInfo")
+        return pakkUtRespons(respons, saksbehandlerUri, "hentSaksbehandlerInfo")
     }
 
     fun fordelOppgave(
@@ -111,34 +112,7 @@ class OppgaveClient(
         versjon: Int? = null,
         endretAvSaksbehandler: String? = null,
     ): Long {
-        var uri = URI.create("$oppgaveUri/$oppgaveId/fordel")
-
-        if (saksbehandler != null) {
-            uri =
-                UriComponentsBuilder
-                    .fromUri(uri)
-                    .queryParam("saksbehandler", saksbehandler)
-                    .build()
-                    .toUri()
-        }
-
-        if (versjon != null) {
-            uri =
-                UriComponentsBuilder
-                    .fromUri(uri)
-                    .queryParam("versjon", versjon)
-                    .build()
-                    .toUri()
-        }
-
-        if (endretAvSaksbehandler != null) {
-            uri =
-                UriComponentsBuilder
-                    .fromUri(uri)
-                    .queryParam("endretAvSaksbehandler", endretAvSaksbehandler)
-                    .build()
-                    .toUri()
-        }
+        val uri = URI.create("$oppgaveUri/fordel")
 
         try {
             val respons =
@@ -146,7 +120,14 @@ class OppgaveClient(
                     .post()
                     .uri(uri)
                     .headers { it.addAll(HttpHeaders().medContentTypeJsonUTF8()) }
-                    .retrieve()
+                    .body(
+                        FordelOppgaveRequest(
+                            oppgaveId = oppgaveId,
+                            saksbehandler = saksbehandler,
+                            versjon = versjon,
+                            endretAvSaksbehandler = endretAvSaksbehandler,
+                        ),
+                    ).retrieve()
                     .body<Ressurs<OppgaveResponse>>()!!
             return pakkUtRespons(respons, uri, "fordelOppgave").oppgaveId
         } catch (e: HttpClientErrorException) {
