@@ -21,6 +21,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.math.BigDecimal
 import java.math.BigDecimal.ZERO
 import java.time.LocalDate
@@ -425,6 +427,30 @@ class BeregningBarnetilsynServiceTest {
             )
 
         assertThat(beregnYtelseBarnetilsyn).hasSize(9)
+    }
+
+    @ParameterizedTest
+    @CsvSource("1, 4895, 5027", "2, 6385, 6557", "3, 7237, 7432", "4, 7237, 7432")
+    fun `bruker vedtatt makssats for stønadsmåneden ved årsskiftet 2026 til 2027`(
+        antallBarn: Int,
+        desemberSats: Int,
+        januarSats: Int,
+    ) {
+        val desember = YearMonth.of(2026, 12)
+        val januar = YearMonth.of(2027, 1)
+        val utgiftsperiode = barnetilsynperiodeDto(desember, januar, List(antallBarn) { UUID.randomUUID() }, 15_000)
+
+        val beregning =
+            service
+                .beregnYtelseBarnetilsyn(
+                    utgiftsperioder = listOf(utgiftsperiode),
+                    kontantstøttePerioder = emptyList(),
+                    tilleggsstønadsperioder = emptyList(),
+                ).sortedBy { it.periode.fom }
+
+        assertThat(beregning.map { it.periode to it.beløp })
+            .containsExactly(Månedsperiode(desember) to desemberSats, Månedsperiode(januar) to januarSats)
+        assertThat(beregning.map { it.sats }).containsExactly(desemberSats, januarSats)
     }
 
     @Test
